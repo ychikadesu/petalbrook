@@ -1640,7 +1640,7 @@ dialog:has(.window-panel){width:min(760px,95vw)}
 .gate-envelope:after{content:"";position:absolute;width:65px;height:65px;left:13px;bottom:-43px;transform:rotate(45deg);border:1px solid #d4a2a1;background:#ffe2d9}
 .gate-envelope span{position:absolute;z-index:1;top:20px;left:34px;background:#a95573;color:#fff2db;border-radius:50%;height:25px;width:25px;font:16px/25px Georgia;box-shadow:0 2px #7b405b}
 .gate-to{margin:0 0 7px;font-size:.93rem;letter-spacing:.08em;color:#966278}
-#gate-title{font:700 clamp(1.55rem,6vw,2.04rem)/1.22 var(--display);margin:0;text-wrap:balance}
+#gate-title{font:700 clamp(1.55rem,6vw,2.04rem)/1.22 var(--display);margin:0 0 24px;text-wrap:balance}
 .gate-note{font-size:.95rem;margin:13px 0 23px}
 .gate-countdown{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
 .gate-countdown div{min-width:0;border:1px solid #e5c7cb;border-radius:9px;background:#f9e9e6;padding:9px 3px}
@@ -1661,16 +1661,14 @@ dialog:has(.window-panel){width:min(760px,95vw)}
     <div class="gate-stars" aria-hidden="true">✧ <span>·</span> ✦ <span>·</span> ✧</div>
     <section class="new-year-card">
       <div class="gate-envelope" aria-hidden="true"><span>♥</span></div>
-      <p class="gate-to">Баярхүүд</p>
-      <h1 id="gate-title">Чамд зориулсан бяцхан бэлэг</h1>
-      <p class="gate-note">Шинэ он гарахад уулзацгаая. ♡</p>
+      <h1 id="gate-title">Баярхүүд</h1>
       <div id="gate-countdown" class="gate-countdown" role="timer" aria-label="Нээгдэх хүртэл">
         <div><strong id="gate-days">--</strong><span>Өдөр</span></div>
         <div><strong id="gate-hours">--</strong><span>Цаг</span></div>
         <div><strong id="gate-minutes">--</strong><span>Минут</span></div>
         <div><strong id="gate-seconds">--</strong><span>Секунд</span></div>
       </div>
-      <p class="gate-date"><time datetime="2027-01-01T00:00:00+08:00">2027.01.01 · 00:00</time><br><span>Улаанбаатарын цагаар</span></p>
+      <p class="gate-date"><time datetime="2027-01-01T00:00:00+08:00">2027.01.01-ний 00:00</time> цагт нээгдэнэ.</p>
     </section>
     <div class="gate-stars gate-stars-bottom" aria-hidden="true">· ✧ · ♡ · ✧ ·</div>
     <noscript><p>Нээхийн тулд JavaScript-ийг идэвхжүүлээрэй.</p></noscript>
