@@ -22,7 +22,7 @@ window.PETALBROOK_CONTENT = {
       "Сайн уу, Баярхүү! Намайг Бүжин гэдэг. ♡",
       "Учка энэ бяцхан ертөнцийг зөвхөн чамд зориулж бүтээсэн юм.",
       "Нугаар тайван алхаад, сонирхсон зүйлээ үзээрэй. Хамт алхмаар байвал над дээр ирээрэй!",
-      "Эхлээд дуугаа асаагаад, дэлгэцээ яаж харахаа сонгоорой."
+      "Хэвтээгээр тогловол нуга илүү өргөн харагдана шүү. Босоогоор ч тоглож болно оо!"
     ],
     button: "Нугаар аялах",
   },
@@ -304,6 +304,7 @@ window.PETALBROOK_CONTENT = {
   const cream = "#fff4dd";
 
   const icons = {
+    clock:'<circle cx="12" cy="12" r="9" fill="#fff1d3" stroke="#80516a" stroke-width="2"/><path d="M12 5v7l5 3" fill="none" stroke="#80516a" stroke-width="2"/>',
     brand: `
       <path fill="${plum}" d="M3 1h18v2h2v18h-2v2H3v-2H1V3h2z"/>
       <path fill="${cream}" d="M3 3h3V2h2v1h2V2h2v1h2V2h2v1h2V2h2v1h1v3h1v2h-1v2h1v2h-1v2h1v2h-1v2h1v2h-2v2h-2v-1h-2v1h-2v-1h-2v1h-2v-1H8v1H6v-1H3v-1H2v-2h1v-2H2v-2h1v-2H2v-2h1V8H2V6h1z"/>
@@ -1555,6 +1556,73 @@ dialog:has(.window-panel){width:min(760px,95vw)}
 @media(orientation:landscape) and (max-height:550px) and (max-width:950px){
  .tall-game .window-frame{max-width:100%}
 }
+#message:has(.folio){width:min(866px,100vw - 20px);max-height:calc(100dvh - 20px);border:2px solid #a87773;background:#fff9ed;box-shadow:0 4px #af7776,0 16px 54px #47203844}
+@media(orientation:portrait){.wide-game #message:has(.folio){width:min(866px,100dvh - 22px);max-height:calc(100vw - 20px)}}
+@media(orientation:landscape){.tall-game #message:has(.folio){width:calc(100dvh - 22px);max-height:calc(100vw - 20px)}}
+#message .dialog-inner:has(.folio){padding:14px 16px;container-type:inline-size;background:linear-gradient(110deg,#fff3e6,transparent 42%),radial-gradient(#95594717 .8px,transparent 1px) 0 0/9px 9px}
+#message:has(.folio) .close-button{background:#fff8ec;top:4px;right:4px;border-radius:50%;z-index:4}
+.folio{--sage:#476550;--rule:#e3c8b4;--berry:#934565}
+.folio>.dialog-icon{vertical-align:middle;margin-right:9px;color:var(--berry)}
+.diary>.dialog-icon{display:none}
+.diary h2:before{content:"♥";display:inline-block;background:#aa5168;color:#fff3d6;font:16px/29px Georgia;text-align:center;width:24px;height:34px;vertical-align:middle;margin:-14px 10px 0 0;clip-path:polygon(0 0,100% 0,100% 100%,50% 80%,0 100%)}
+.dialog-inner .folio h2{display:inline;font:700 1.45rem/1.3 var(--display);vertical-align:middle}
+.folio.guide-panel>p{font-size:.86rem;color:var(--muted);margin:5px 28px 10px 0}
+.atlas,.spread{display:grid;gap:14px;align-items:start}
+.map-sheet{padding:5px;border:1px solid #dabb97;background:#fffdf4;box-shadow:0 3px 4px #68371814;border-radius:7px}
+.map-sheet .guide-map{margin:0;border:0;border-radius:4px}
+.map-caption{font-size:.8rem;text-align:center;margin:6px 0 1px;color:#754058;font-weight:600}
+.map-caption:before{content:"";display:inline-block;width:8px;height:8px;margin-right:7px;background:#a84b70;border:2px solid white;box-shadow:0 0 0 1px #6c3451;border-radius:50%}
+.map-sheet .you-dot{pointer-events:none;z-index:2}
+.map-pin{position:absolute;transform:translate(-50%,-65%);display:grid;place-items:center;background:#fff7da;border:1.5px solid #785041;border-radius:50%;box-shadow:0 2px 0 #60344988;width:28px;height:28px;padding:0;color:#773451}
+.map-pin svg,.map-pin canvas{width:16px;height:16px}
+.map-pin:is(:hover,:focus-visible,.lit){background:#ffdb85;scale:1.1;z-index:1}
+.map-pin:disabled{filter:grayscale(1)}
+.place-tabs{display:flex;gap:4px;background:#efe3d5;padding:3px;border-radius:12px}
+.place-tab{flex:1;border:0;background:none;font-size:.86rem;font-weight:700;min-height:38px;border-radius:10px}
+.place-tab[aria-pressed=true]{background:var(--sage);color:#fffdf4}
+.places{align-content:start;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));list-style:none;margin:7px 0 0;padding:0;gap:5px}
+.place-link{display:flex;align-items:center;gap:7px;text-align:left;font-size:.84rem;font-weight:600;line-height:1.24;border:1px solid var(--rule);border-radius:7px;background:#fffcf5;padding:7px;min-height:46px;width:100%;height:100%;overflow-wrap:anywhere}
+.place-link .pixel-icon{color:var(--berry)}
+.place-link:is(:hover,.lit,:focus-visible){border-color:#ba8147;background:#ffebbe}
+.place-link small{display:block;font-weight:400}
+.place-link:disabled{background:#eee8e0}
+.folio .guide-credit{display:block;width:fit-content;margin:11px auto 0}
+.spread{margin-top:12px}
+.folio h3{color:var(--berry);font:700 1.12rem var(--display);margin:0 0 10px}
+.album{padding:13px;border:1px solid var(--rule);border-radius:6px;background:#fffdf6;box-shadow:0 3px 0 #eddcc6}
+.album .journal-finds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;gap:8px}
+.album li{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;min-height:85px;border-radius:4px;padding:6px 3px;font-size:.78rem;line-height:1.2;gap:6px}
+.album .journal-find{background:#fde9e5;border:3px dotted #fffdf6;outline:1px solid #edc9b6;color:#733d56}
+.album .journal-find:nth-child(even){background:#e6efdc;color:var(--sage)}
+.album .journal-find:nth-child(3n){background:#ffedc8}
+.album .journal-find :is(svg,canvas){width:32px;height:32px}
+.album .missing-stamp{border:1px dashed #d9baa0;background:#fff9ef;color:#c99879;font-size:1.4rem}
+.folio .empty-note{font-size:.86rem;text-align:center;margin:12px 0 0;color:var(--muted)}
+.goals{padding:6px}
+.journey-stat{display:grid;grid-template-columns:1fr auto;font-size:.87rem;gap:3px;margin:0 0 11px}
+.journey-stat progress{grid-column:1/-1;display:block;width:100%;height:8px;border:0;border-radius:5px;overflow:hidden;background:#eddccc;accent-color:var(--fill);--fill:#77925d}
+.journey-stat:nth-child(even) progress{--fill:#c97087}
+.journey-stat progress::-webkit-progress-bar{background:#eddccc}
+.journey-stat progress::-webkit-progress-value{background:var(--fill);border-radius:5px}
+.journey-stat progress::-moz-progress-bar{background:var(--fill)}
+.folio .journal-reward{border-top:1px dashed var(--rule);padding-top:10px;margin:10px 0 0;font-size:.83rem;line-height:1.4;gap:10px}
+.journal-reward .pixel-icon{width:27px;color:#a76726}
+.reset-trip{display:block;margin:9px auto 0;font-size:.8rem;color:var(--muted);background:none;border:0;text-decoration:underline;text-underline-offset:3px;min-height:40px}
+@container(min-width:615px){
+ .atlas,.spread{grid-template-columns:1fr 1fr}
+ .folio.guide-panel>p{display:inline;margin-left:14px}
+ .atlas{margin-top:12px}
+ .place-link{padding:6px;font-size:.82rem}
+ .goals{padding:10px 6px 0 18px;border-left:1px dashed #c4977d}
+ .album li{min-height:98px}
+}
+@container(max-width:330px){
+ .place-link{font-size:.79rem;gap:5px;padding:5px}
+ .place-link .pixel-icon svg{width:16px}
+ .map-pin{width:24px;height:24px}
+ .album{padding:9px}
+ .dialog-inner .folio h2{font-size:1.2rem}
+}
   </style>
 </head>
 <body>
@@ -1606,8 +1674,8 @@ dialog:has(.window-panel){width:min(760px,95vw)}
                 <button type="button" id="next-intro" class="primary">Цааш ›</button>
               </div>
               <div class="arrival" hidden>
-                <label class="intro-sound"><input type="checkbox" id="intro-audio"> Дуугаа асаах</label>
-                <p>Чихэвч байвал зүүгээрэй. ♡</p>
+                <label class="intro-sound"><input type="checkbox" id="intro-audio" checked> Дуу хөгжим</label>
+                <p>Чихэвчтэй сонсвол бүр гоё шүү. ♡</p>
                 <fieldset><legend class="sr-only">Дэлгэцийн байрлал</legend>
                   <label><input type="radio" name="layout" value="portrait"><span>Босоо</span></label>
                   <label><input type="radio" name="layout" value="landscape"><span>Хэвтээ</span></label>
@@ -6177,7 +6245,7 @@ dialog:has(.window-panel){width:min(760px,95vw)}
     byId("intro").hidden = true;
     viewport.focus({ preventScroll: true });
   }
-  byId("intro-audio").checked=audio.volume>0;
+
   const layoutChoice = name=>document.querySelector('input[name="layout"][value="'+name+'"]');
   let layoutChosen=false;
   function matchLayout(){
@@ -6307,36 +6375,75 @@ dialog:has(.window-panel){width:min(760px,95vw)}
     marker.style.left = markerPosition.x / art.W * 100 + "%";
     marker.style.top = markerPosition.y / art.H * 100 + "%";
     overview.append(map, marker);
-    const list = create("ul", "dialog-list guide-list");
-    for (const point of points) {
-      if (point.id === "heart" && !state.hasKey && !state.visited.has("heart")) continue;
-      const { item, card } = listCard(point.icon, point.name, "", true);
-      if (state.visited.has(point.id)) {
-        const check = create("span", "visited-label", "✓");
-        check.setAttribute("aria-label", content.guide.progress);
-        card.append(check);
+    const atlas=create("div","atlas");
+    const caption=create("div","map-caption",content.guide.player+" · "+byId("location").textContent);
+    const sheet=create("section","map-sheet");
+    sheet.append(overview,caption);
+    const directory=create("section","directory");
+    const tabs=create("div","place-tabs");
+    const list=create("ul","places");
+    const groups=[
+      ["Гол газрууд",points.filter(p=>p.id!=="heart" || state.hasKey || state.visited.has("heart"))],
+      ["Бусад газар",[pass,clockPoint,...["greenhouse","tree","photo","cat"].map(id=>extraPoints.find(p=>p.id===id))]]
+    ];
+    function selectGroup(index){
+      if(list.offsetHeight) list.style.minHeight=list.offsetHeight+"px";
+      Array.from(tabs.children).forEach((button,i)=>button.setAttribute("aria-pressed",String(index===i)));
+      list.replaceChildren();
+      overview.querySelectorAll(".map-pin").forEach(pin=>pin.remove());
+      for(const point of groups[index][1]){
+        const closed=point===pass && state.trip.weather==="rain";
+        const name=point===pass&&!closed?"Уулын замын лааг асаах":point.id==="music"?"Хөгжмийн байшин":point.name;
+        const go=()=>{
+          if(closed) return;
+          if(point.id==="neighbour" && state.bujin && state.scene==="meadow") return talkToNeighbour(true);
+          setDestination(point);
+          if(state.scene==="meadow" && point.hint) notice(point.hint,4600);
+          returnFocus=viewport;
+          dialog.close();
+          returnToMap();
+        };
+        const card=actionButton("",go,"place-link");
+        const symbol=point.icon||({pass:"sparkle",clock:"clock",tree:"leaf"})[point.id];
+        const badge=pixel(symbol);
+        card.append(badge,create("span","",name));
+        if(closed){
+          card.disabled=true;
+          card.lastChild.append(create("small","",pass.rainClosed));
+        }
+        if(state.visited.has(point.id)){
+          const check=create("span","visited-label","✓");
+          check.setAttribute("aria-label",content.guide.progress);
+          card.append(check);
+        }
+        const pin=actionButton("",go,"map-pin");
+        pin.title=name;
+        pin.setAttribute("aria-label",name);
+        pin.tabIndex=-1;
+        pin.disabled=closed;
+        pin.style.left=point.x/art.W*100+"%";
+        pin.style.top=(point.y-18)/art.H*100+"%";
+        const icon=pixel(symbol);
+        pin.append(icon);
+        for(const [source,target] of [[pin,card],[card,pin]]){
+          for(const kind of ["mouseenter","focus","mouseleave","blur"])
+            source.addEventListener(kind,()=>target.classList.toggle("lit",kind==="mouseenter"||kind==="focus"));
+        }
+        overview.append(pin);
+        const row=create("li");
+        row.append(card);
+        list.append(row);
+        if(list.isConnected){
+          art.icon(badge,symbol);
+          art.icon(icon,symbol);
+        }
       }
-      card.addEventListener("click", () => {
-        if(point.id==="neighbour" && state.bujin && state.scene==="meadow") return talkToNeighbour(true);
-        setDestination(point);
-        if (state.scene === "meadow") notice(point.hint, 4600);
-        returnFocus = viewport;
-        dialog.close();
-        returnToMap();
-      });
-      list.append(item);
     }
-    const options = create("div","explore-actions");
-    for(const place of [pass, clockPoint, ...["greenhouse","tree","photo","cat"].map(id=>extraPoints.find(point=>point.id===id))]) {
-      options.append(actionButton(place.name,() => {
-        setDestination(place);
-        returnFocus=viewport;
-        dialog.close();
-        returnToMap();
-      },"secondary"));
-    }
-    const children = [overview, list, options];
-    if(state.trip.weather!=="rain") children.push(create("p","","Уулын замын лааг асаах."));
+    groups.forEach(([label],i)=>tabs.append(actionButton(label,()=>selectGroup(i),"place-tab")));
+    selectGroup(groups[1][1].includes(destination)?1:0);
+    directory.append(tabs,list);
+    atlas.append(sheet,directory);
+    const children=[atlas];
     if (state.dateTicket) {
       const ticketButton = actionButton(content.keepsake.open, () => showRelationshipTicket(), "secondary ticket-button");
       children.push(ticketButton);
@@ -6346,7 +6453,7 @@ dialog:has(.window-panel){width:min(760px,95vw)}
     credit.target = "_blank";
     credit.rel = "noopener noreferrer";
     children.push(credit);
-    showContent({ className:"guide-panel", title: content.guide.title, icon: "book", description: content.guide.tip, children });
+    showContent({ className:"guide-panel folio", title: content.guide.title, icon: "book", description: content.guide.tip, children });
   });
 
   function poemTitle(poem) {
@@ -7220,14 +7327,25 @@ dialog:has(.window-panel){width:min(760px,95vw)}
       tile.append(create("span","",title));
       list.append(tile);
     }
-    const progress = create("dl", "journal-progress");
+    for(let i=state.trip.finds.length;i<totalKeepsakes;i++){
+      const empty=create("li","missing-stamp","✧");
+      empty.setAttribute("aria-hidden","true");
+      list.append(empty);
+    }
+    const progress = create("div", "journey");
     for (const [label, amount, total] of [
       ["Газар", state.visited.size, points.length],
       ["Эрвээхэй", butterfliesFound(), art.butterflyIds.length],
       ["Дурсгал", state.trip.finds.length, totalKeepsakes],
       ["Дэлбээлсэн цэцэг", state.blooms.size, art.flowers.length],
     ]) {
-      progress.append(create("dt", "", label), create("dd", "", amount + " / " + total));
+      const stat=create("div","journey-stat");
+      const bar=create("progress");
+      bar.max=total;
+      bar.value=amount;
+      bar.setAttribute("aria-label",label);
+      stat.append(create("span","",label),create("strong","",amount+" / "+total),bar);
+      progress.append(stat);
     }
     const reward = create("p", "journal-reward");
     reward.append(pixel("sparkle"), state.trailUnlocked ? "Оддын мөр нээгдлээ ✧" : explore.trailGoal);
@@ -7239,13 +7357,15 @@ dialog:has(.window-panel){width:min(760px,95vw)}
     butterflyReward.append(rainbowIcon,state.companion
       ? "Солонгон эрвээхэй чамайг дагаж явна. ♡"
       : "Бүх эрвээхэйг цуглуулбал солонгон эрвээхэй чамайг дагаж явна.");
-    const children = [progress, butterflyReward, reward];
-    if (state.trip.finds.length) children.push(list);
-    if (state.dateTicket) children.push(actionButton(content.keepsake.open, () => showRelationshipTicket(), "secondary"));
-    const restart = create("div","dialog-actions");
-    restart.append(actionButton("Дахин эхлэх", confirmReset, "secondary"));
-    children.push(restart);
-    showContent({title:explore.journalTitle,icon:"book",description:state.trip.finds.length ? explore.journalNote : explore.journalEmpty,children});
+    const spread=create("div","spread");
+    const album=create("section","album");
+    album.append(create("h3","","Миний дурсгалууд"),list);
+    if(!state.trip.finds.length) album.append(create("p","empty-note",explore.journalEmpty));
+    if(state.dateTicket) album.append(actionButton(content.keepsake.open,()=>showRelationshipTicket(),"secondary ticket-button"));
+    const goals=create("section","goals");
+    goals.append(create("h3","","Аяллын явц"), progress,butterflyReward,reward);
+    spread.append(album,goals);
+    showContent({className:"folio diary",title:explore.journalTitle,icon:"book",children:[spread,actionButton("Дахин эхлэх",confirmReset,"reset-trip")]});
   }
   byId("journal").addEventListener("click", () => {
     if (!sceneBusy()) openJournal();
