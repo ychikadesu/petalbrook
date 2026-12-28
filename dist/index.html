@@ -8317,15 +8317,10 @@ dialog:has(.window-panel){width:min(760px,95vw)}
   "use strict";
   // Mongolia's New Year, independent of the visitor's selected time zone.
   const unlockAt = Date.parse("2027-01-01T00:00:00+08:00");
-  const ownerDigest = "0eef095afe14000790852f0ad19e3ed3121c5fb5d867dc8f39509f7b7254b2e7";
-  const sessionKey = "petalbrook.preview.v1";
   let opened = false;
   let timer;
   const gate = document.getElementById("new-year-gate");
-  const trySession = () => {
-    try { return sessionStorage.getItem(sessionKey) === ownerDigest; }
-    catch (_) { return false; }
-  };
+  const isPreview = () => new URLSearchParams(location.search).has("preview");
   function openGame() {
     if (opened) return;
     opened = true;
@@ -8347,7 +8342,7 @@ dialog:has(.window-panel){width:min(760px,95vw)}
   function update() {
     if (opened) return;
     const remaining = unlockAt - Date.now();
-    if (remaining <= 0 || trySession()) return openGame();
+    if (remaining <= 0 || isPreview()) return openGame();
     let seconds = Math.ceil(remaining / 1000);
     const days = Math.floor(seconds / 86400);
     seconds %= 86400;
@@ -8361,17 +8356,16 @@ dialog:has(.window-panel){width:min(760px,95vw)}
       if (element.textContent !== text) element.textContent = text;
     }
   }
-  async function preview() {
-    const token = new URLSearchParams(location.hash.slice(1)).get("preview");
-    if (!token || !/^[A-Za-z0-9_-]{32}$/.test(token) || !globalThis.crypto?.subtle) return;
-    try {
-      const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
-      const digest = Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2,"0")).join("");
-      if (digest !== ownerDigest) return;
-      try { sessionStorage.setItem(sessionKey, ownerDigest); } catch (_) {}
-      try { history.replaceState(history.state, "", location.pathname + location.search); } catch (_) {}
+  function preview() {
+    // Keep older bookmarked owner links working and visibly mark preview mode.
+    if (location.hash === "#preview" || location.hash.startsWith("#preview=")) {
+      const url = new URL(location.href);
+      url.searchParams.set("preview", "");
+      url.hash = "";
+      try { history.replaceState(history.state, "", url.pathname + url.search.replace(/preview=(?=&|$)/,"preview") ); }
+      catch (_) {}
       openGame();
-    } catch (_) {}
+    }
   }
   // Even a page left open overnight unlocks without a manual refresh.
   timer = setInterval(update, 250);
