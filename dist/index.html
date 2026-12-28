@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f9e9ed">
   <meta name="description" content="Аялан нээх жижигхэн пикселэн нуга.">
-  <title>Чамд зориулсан бяцхан ертөнц ♡</title>
-  <script>
+  <title>Шинэ жилийн бэлэг ♡</title>
+  <script type="application/petalbrook">
 /*
   ПЕТАЛБРУКИЙН ТЕКСТ ЗАСАХ
   Доорх хашилт доторх бичвэрийг солиод файлаа хадгалж, хуудсаа шинэчлээрэй.
@@ -292,7 +292,7 @@ window.PETALBROOK_CONTENT = {
   gardenMessage: "Цэцгэнд хүрээд дэлбээлгээрэй.",
 };
   </script>
-  <script>
+  <script type="application/petalbrook">
 (() => {
   "use strict";
 
@@ -1623,10 +1623,59 @@ dialog:has(.window-panel){width:min(760px,95vw)}
  .album{padding:9px}
  .dialog-inner .folio h2{font-size:1.2rem}
 }
+
+/* The surprise screen is separate from the game. */
+#new-year-gate {
+  min-height:100vh;min-height:100svh;display:grid;place-content:center;justify-items:center;
+  padding:32px 16px;gap:22px;text-align:center;color:#694056;
+  background:radial-gradient(ellipse at 50% 40%,#fff7e8 0%,#f9e5e9 55%,#ecd6e5 100%);
+}
+.new-year-card {
+  width:min(420px,calc(100vw - 32px));padding:32px 22px 24px;
+  border:1px solid #ca9caa;border-radius:18px;background:#fff9f0;
+  box-shadow:0 5px 0 #c79ca866,0 18px 50px #7e50621c;
+}
+.gate-envelope{position:relative;width:94px;height:62px;margin:0 auto 22px;background:#f8d9d2;border:2px solid #b87a85;border-radius:5px;overflow:hidden;box-shadow:0 4px #e5b8c0}
+.gate-envelope:before{content:"";position:absolute;width:68px;height:68px;left:11px;top:-38px;transform:rotate(45deg);border:2px solid #b87a85;background:#ffeddf;border-radius:4px}
+.gate-envelope:after{content:"";position:absolute;width:65px;height:65px;left:13px;bottom:-43px;transform:rotate(45deg);border:1px solid #d4a2a1;background:#ffe2d9}
+.gate-envelope span{position:absolute;z-index:1;top:20px;left:34px;background:#a95573;color:#fff2db;border-radius:50%;height:25px;width:25px;font:16px/25px Georgia;box-shadow:0 2px #7b405b}
+.gate-to{margin:0 0 7px;font-size:.93rem;letter-spacing:.08em;color:#966278}
+#gate-title{font:700 clamp(1.55rem,6vw,2.04rem)/1.22 var(--display);margin:0;text-wrap:balance}
+.gate-note{font-size:.95rem;margin:13px 0 23px}
+.gate-countdown{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.gate-countdown div{min-width:0;border:1px solid #e5c7cb;border-radius:9px;background:#f9e9e6;padding:9px 3px}
+.gate-countdown strong{display:block;font:700 clamp(1.25rem,5.8vw,1.85rem)/1.2 var(--display);font-variant-numeric:tabular-nums;color:#914662}
+.gate-countdown span{display:block;font:600 .72rem/1.5 var(--body);margin-top:4px;color:#765768}
+.gate-date{margin:20px 0 0;font-size:.86rem;font-variant-numeric:tabular-nums;color:#765768}
+.gate-date span{font-size:.75rem}
+.gate-stars{font:1.42rem Georgia;letter-spacing:.28em;color:#b77b90}
+.gate-stars span{color:#bca282}
+.gate-stars-bottom{font-size:1.02rem}
+@media(max-height:450px) and (orientation:landscape){
+ #new-year-gate{padding:10px;gap:6px}.new-year-card{padding:14px 20px;width:min(540px,95vw)}.gate-envelope{display:none}.gate-note{margin:7px 0 12px}.gate-date{margin:12px 0 0}
+}
   </style>
 </head>
 <body>
-  <div class="shell welcoming">
+  <main id="new-year-gate" aria-labelledby="gate-title">
+    <div class="gate-stars" aria-hidden="true">✧ <span>·</span> ✦ <span>·</span> ✧</div>
+    <section class="new-year-card">
+      <div class="gate-envelope" aria-hidden="true"><span>♥</span></div>
+      <p class="gate-to">Баярхүүд</p>
+      <h1 id="gate-title">Чамд зориулсан бяцхан бэлэг</h1>
+      <p class="gate-note">Шинэ он гарахад уулзацгаая. ♡</p>
+      <div id="gate-countdown" class="gate-countdown" role="timer" aria-label="Нээгдэх хүртэл">
+        <div><strong id="gate-days">--</strong><span>Өдөр</span></div>
+        <div><strong id="gate-hours">--</strong><span>Цаг</span></div>
+        <div><strong id="gate-minutes">--</strong><span>Минут</span></div>
+        <div><strong id="gate-seconds">--</strong><span>Секунд</span></div>
+      </div>
+      <p class="gate-date"><time datetime="2027-01-01T00:00:00+08:00">2027.01.01 · 00:00</time><br><span>Улаанбаатарын цагаар</span></p>
+    </section>
+    <div class="gate-stars gate-stars-bottom" aria-hidden="true">· ✧ · ♡ · ✧ ·</div>
+    <noscript><p>Нээхийн тулд JavaScript-ийг идэвхжүүлээрэй.</p></noscript>
+  </main>
+  <div class="shell welcoming" hidden inert>
     <header class="masthead">
       <div class="brand">
         <span class="brand-icon pixel-icon" data-icon="brand" aria-hidden="true"></span>
@@ -1716,7 +1765,7 @@ dialog:has(.window-panel){width:min(760px,95vw)}
       <div id="dialog-content"></div>
     </div>
   </dialog>
-  <script>
+  <script type="application/petalbrook">
 /* Original pixel art, drawn at the meadow's native resolution. */
 (() => {
   const W = 480;
@@ -5741,7 +5790,7 @@ dialog:has(.window-panel){width:min(760px,95vw)}
     extras, butterflyBadge, butterflyPosition, butterflyIds:Object.keys(butterflyInk), detailScene, musicRoom, pondView, heartLock, floatingKey, unlockTiming, renderRoom, renderPond, canWalkRoom };
 })();
   </script>
-  <script>
+  <script type="application/petalbrook">
 (() => {
   const content = window.PETALBROOK_CONTENT;
   const art = window.PETALBROOK_ART;
@@ -8261,6 +8310,76 @@ dialog:has(.window-panel){width:min(760px,95vw)}
   document.addEventListener("click", acquire, { capture: true, passive: true });
   document.addEventListener("keydown", acquire, { capture: true });
   acquire();
+})();
+  </script>
+  <script>
+(() => {
+  "use strict";
+  // Mongolia's New Year, independent of the visitor's selected time zone.
+  const unlockAt = Date.parse("2027-01-01T00:00:00+08:00");
+  const ownerDigest = "0eef095afe14000790852f0ad19e3ed3121c5fb5d867dc8f39509f7b7254b2e7";
+  const sessionKey = "petalbrook.preview.v1";
+  let opened = false;
+  let timer;
+  const gate = document.getElementById("new-year-gate");
+  const trySession = () => {
+    try { return sessionStorage.getItem(sessionKey) === ownerDigest; }
+    catch (_) { return false; }
+  };
+  function openGame() {
+    if (opened) return;
+    opened = true;
+    clearInterval(timer);
+    document.removeEventListener("visibilitychange", update);
+    window.removeEventListener("pageshow", update);
+    window.removeEventListener("hashchange", preview);
+    gate.hidden = true;
+    const shell = document.querySelector(".shell");
+    shell.hidden = false;
+    shell.inert = false;
+    // Run the original game scripts once, and only when the gate opens.
+    for (const source of document.querySelectorAll('script[type="application/petalbrook"]')) {
+      const script = document.createElement("script");
+      script.textContent = source.textContent;
+      source.replaceWith(script);
+    }
+  }
+  function update() {
+    if (opened) return;
+    const remaining = unlockAt - Date.now();
+    if (remaining <= 0 || trySession()) return openGame();
+    let seconds = Math.ceil(remaining / 1000);
+    const days = Math.floor(seconds / 86400);
+    seconds %= 86400;
+    const hours = Math.floor(seconds / 3600);
+    seconds %= 3600;
+    const minutes = Math.floor(seconds / 60);
+    seconds %= 60;
+    for (const [id, value] of [["days",days],["hours",hours],["minutes",minutes],["seconds",seconds]]) {
+      const element = document.getElementById("gate-" + id);
+      const text = String(value).padStart(2,"0");
+      if (element.textContent !== text) element.textContent = text;
+    }
+  }
+  async function preview() {
+    const token = new URLSearchParams(location.hash.slice(1)).get("preview");
+    if (!token || !/^[A-Za-z0-9_-]{32}$/.test(token) || !globalThis.crypto?.subtle) return;
+    try {
+      const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
+      const digest = Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2,"0")).join("");
+      if (digest !== ownerDigest) return;
+      try { sessionStorage.setItem(sessionKey, ownerDigest); } catch (_) {}
+      try { history.replaceState(history.state, "", location.pathname + location.search); } catch (_) {}
+      openGame();
+    } catch (_) {}
+  }
+  // Even a page left open overnight unlocks without a manual refresh.
+  timer = setInterval(update, 250);
+  document.addEventListener("visibilitychange", update);
+  window.addEventListener("pageshow", update);
+  window.addEventListener("hashchange", preview);
+  update();
+  preview();
 })();
   </script>
 </body>
