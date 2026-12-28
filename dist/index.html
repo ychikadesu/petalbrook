@@ -274,6 +274,7 @@ window.PETALBROOK_CONTENT = {
     visitKeeper: "Бүжингийн хөшөөг харах", unlock: "Түлхүүр хэрэглэх",
     findKeeper: "Бүжингийн хөшөөг олох",
   },
+  letterSignature: "Учка ♡",
   letters: [
     { body: "Хоёулаа хоёр өөр зүрхний тасархай ч\nЧамтай байхад зүрхний хэмнэл нэг мэт санагддаг." },
     { body: "Би чиний хайж байсан төгс хэсэг биш ч гэлээ\nЧамд намайг гэх зай байгаа бол би чамд тохирох хамгийн сайн хэсэг чинь байхыг хичээнэ." },
@@ -423,6 +424,11 @@ window.PETALBROOK_CONTENT = {
   const guitar = song();
   let guitarPhase = "";
   let guitarRequest = 0;
+  let musicReturn = null;
+  function cancelReturn(){
+    if(musicReturn !== null) clearTimeout(musicReturn);
+    musicReturn = null;
+  }
   const gains = new WeakMap();
   function setLevel(track,value) {
     // Some mobile browsers expose a read-only media volume.
@@ -439,15 +445,28 @@ window.PETALBROOK_CONTENT = {
       gains.set(track,node);
     } catch { /* Use the device volume if the audio graph is unavailable. */ }
   }
-  function stopGuitar(restore=true) {
+  function stopGuitar(restore=true, gently=false) {
     if (!guitarPhase) return;
     ++guitarRequest;
     guitarPhase = "";
     clearInterval(fadeTimer);
     guitar.pause();
     if (restore && !previewing && !rainPause && current===background && !document.hidden && !muted) {
-      resume(true);
-      fadeTo(background,musicLevel());
+      if(gently){
+        background.pause();
+        setLevel(background,0);
+        cancelReturn();
+        musicReturn = setTimeout(()=>{
+          musicReturn = null;
+          if(guitarPhase || previewing || rainPause || current!==background || document.hidden || muted) return;
+          setLevel(background,0);
+          resume(true);
+          fadeTo(background,musicLevel(),null,1900);
+        },1400);
+      } else {
+        resume(true);
+        fadeTo(background,musicLevel());
+      }
     }
     onStatus();
   }
@@ -469,10 +488,11 @@ window.PETALBROOK_CONTENT = {
   }
   function toggleGuitar() {
     if(guitarPhase==="retry") { guitar.dataset.retried="true"; enableEffects(); sing(); return; }
-    if(guitarPhase) { stopGuitar(); return; }
+    if(guitarPhase) { stopGuitar(true,true); return; }
     const recording = window.PETALBROOK_CONTENT.room.guitarSong;
     if(!recording || !inHouse || previewing || document.hidden || muted) return;
     enableEffects();
+    cancelReturn();
     delete guitar.dataset.retried;
     guitar.src = recording.src;
     guitar.preload = "auto";
@@ -485,7 +505,7 @@ window.PETALBROOK_CONTENT = {
       sing();
     });
   }
-  guitar.addEventListener("ended",()=>{ if(guitar.ended) stopGuitar(); });
+  guitar.addEventListener("ended",()=>{ if(guitar.ended) stopGuitar(true,true); });
   guitar.addEventListener("error",()=>{
     if (guitarPhase && guitar.error) { stopGuitar(); onStatus("guitarError"); }
   });
@@ -564,6 +584,7 @@ window.PETALBROOK_CONTENT = {
     } catch { /* Recorded tracks can play without Web Audio. */ }
   }
   function pause() {
+    cancelReturn();
     stopBird();
     clearInterval(fadeTimer);
     current?.pause();
@@ -576,6 +597,7 @@ window.PETALBROOK_CONTENT = {
     for (const voice of voices) voice.stop();
   }
   function resume(fading = false) {
+    if(musicReturn !== null) return;
     if (guitarPhase) {
       if (guitarPhase==="suspended" && !document.hidden) sing();
       return;
@@ -600,6 +622,7 @@ window.PETALBROOK_CONTENT = {
   }
   function select(track) {
     if (current === track) return;
+    cancelReturn();
     clearInterval(fadeTimer);
     current?.pause();
     current = track;
@@ -710,6 +733,7 @@ window.PETALBROOK_CONTENT = {
       if (previewing === active) return;
       previewing = active;
       if (active) {
+        cancelReturn();
         stopGuitar(false);
         stopBird();
         const track = current;
@@ -730,7 +754,7 @@ window.PETALBROOK_CONTENT = {
     setVolume(value) {
       volume = Math.max(0, Math.min(1, Number(value)));
       muted = volume === 0;
-      if(muted) stopBird(); else if(birdVoice) birdVoice.volume=volume;
+      if(muted) {cancelReturn(); stopBird();} else if(birdVoice) birdVoice.volume=volume;
       blocked = false;
       if (guitarPhase && muted) stopGuitar(false);
       if (guitarPhase) setLevel(guitar,volume);
@@ -749,6 +773,7 @@ window.PETALBROOK_CONTENT = {
       muted = !(muted || blocked);
       blocked = false;
       if (muted) {
+        cancelReturn();
         stopGuitar(false);
         stopBird();
         for (const voice of voices) voice.stop();
@@ -1445,6 +1470,73 @@ dialog:has(.fallen-mail) {background:radial-gradient(ellipse at 50% 35%,#4a466c,
     #message:has(.orchard) .dialog-inner{padding:12px}
     .wide-game .orchard-board{width:min(100%,65vmin)}
   }
+.welcoming .welcome {width:min(100%,362px);padding:18px 22px;max-height:100%;overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
+.meet-bujin{display:flex;align-items:center;justify-content:center;gap:10px;text-align:left}
+.meet-bujin canvas{width:80px;height:80px;image-rendering:pixelated;animation:float 3s ease-in-out infinite}
+.meet-bujin strong{font-size:.85rem;color:var(--rose)}
+.meet-bujin h2{margin:1px 0 5px;font-size:1.75rem}
+#welcome-message{white-space:pre-line;max-width:31ch;overflow-wrap:anywhere;margin:6px auto 14px}
+#dedication{font:italic 600 1rem var(--display);color:var(--rose)}
+.arrival{border-top:1px solid #eacdda;padding-top:10px}
+.intro-sound{display:flex;align-items:center;justify-content:center;gap:7px;font-weight:650;cursor:pointer}
+.intro-sound input{accent-color:var(--rose);width:19px;height:19px;margin:0}
+.arrival p{font-size:.88rem;margin:4px auto 12px}
+.arrival fieldset{display:flex;padding:3px;background:#f5e4e8;border:1px solid #e4bbc7;border-radius:12px;margin:0 0 12px;gap:4px;min-width:0}
+.arrival fieldset label{flex:1;position:relative;cursor:pointer}
+.arrival fieldset input{position:absolute;opacity:0;width:100%;height:100%;inset:0;margin:0;cursor:pointer}
+.arrival span{display:flex;align-items:center;justify-content:center;gap:8px;min-height:40px;border:1px solid transparent;border-radius:9px;font-size:.9rem;font-weight:600}
+.arrival span:before{content:"";width:10px;height:16px;border:2px solid;border-radius:3px}
+.arrival label:last-child span:before{width:16px;height:10px}
+.arrival input:checked+span{background:#fffaf4;border-color:#c4879e;box-shadow:0 2px 2px #70415a22;color:#803650}
+.arrival input:focus-visible+span{outline:2px solid var(--rose)}
+.welcome #start{width:100%}
+.sender{text-align:right;font:italic bold 1.22rem var(--display);color:var(--rose);padding-top:14px}
+.mail-panel .mail-from{color:var(--rose);font-style:italic}
+dialog:has(.window-panel){width:min(760px,95vw)}
+.dialog-inner:has(.window-panel){padding:55px 16px 14px;background:#fff4df}
+.window-frame{position:relative;isolation:isolate;margin:0 auto 18px;border:7px solid #865267;outline:3px solid #542e46;box-shadow:0 7px #c98b71,0 10px #794559;max-width:min(100%,calc((100dvh - 160px)*1.77));overflow:hidden}
+.window-view{display:block;width:100%;height:auto;image-rendering:pixelated}
+.window-frame:before,.window-frame:after{content:"";position:absolute;inset:0;pointer-events:none}
+.window-frame:before{background:linear-gradient(114deg,transparent 22%,#fff9dd2b 22% 25%,transparent 25% 27%,#fff9dd22 27% 28%,transparent 28%);box-shadow:inset 0 0 0 3px #edba87,inset 0 0 22px #492d5880}
+.window-frame:after{background:linear-gradient(90deg,transparent 49%,#643e50 49% 49.4%,#d79676 49.4% 50.4%,#895766 50.4% 51%,transparent 51%),linear-gradient(transparent 29%,#633c50 29% 30%,#efb986 30% 31%,#965664 31% 32%,transparent 32%)}
+.drape{position:absolute;top:0;bottom:0;width:20%;background:repeating-linear-gradient(82deg,#aa586e 0 12%,#d8828a 12% 24%,#ffc3ae 24% 30%,#e28e91 30% 44%);clip-path:polygon(0 0,100% 0,89% 15%,70% 32%,48% 47%,32% 58%,56% 92%,35% 90%,25% 95%,0 92%)}
+.drape:after{content:"";position:absolute;top:56%;left:0;width:38%;height:4%;background:#f2bf73;border-block:2px solid #9a594b}
+.drape.left{left:0}.drape.right{right:0;transform:scaleX(-1)}
+.window-panel{text-align:center}
+@media(max-height:510px) and (orientation:landscape){
+ .welcoming .welcome{width:min(100%,600px);display:grid;grid-template-columns:1fr 1fr;align-items:center;column-gap:18px;padding:10px 16px}
+ .meet-bujin{grid-column:1;grid-row:1}
+ .welcome-note{grid-column:1;grid-row:2}
+ #welcome-message{margin:0 auto 8px}
+ .arrival{grid-column:2;grid-row:1;border:0;padding:0}
+ .arrival fieldset{margin-bottom:6px}
+ .welcome #start{grid-column:2;grid-row:2}
+}
+.tall-game #landscape{display:inline-flex}
+@media(orientation:landscape){
+ .tall-game .shell{width:min(450px,92vw);padding:6px 0}
+ .tall-game .masthead{margin:0 0 4px;min-height:40px;gap:3px}
+ .tall-game #site-name{font-size:17px}
+ .tall-game .tool-button{padding-inline:6px;font-size:.85rem}
+ .tall-game .brand-icon,.tall-game .tool-button:not(.sound-button) .pixel-icon{display:none}
+ .tall-game .game-frame{display:block}
+ .tall-game .viewport{aspect-ratio:auto;height:clamp(240px,calc(100dvh - 245px),640px)}
+ .tall-game .control-deck{display:flex;flex-direction:row;align-items:center;justify-content:space-around;gap:5px}
+ .tall-game .interact-button{width:44%;min-width:0}
+ .tall-game .keyboard{display:none}.tall-game .dpad{display:grid}
+}
+@media(orientation:landscape) and (max-height:550px) and (max-width:950px){
+ html.tall-game,.tall-game body{overflow:hidden}
+ .tall-game .shell{position:fixed;left:100%;top:0;transform-origin:0 0;transform:rotate(90deg);width:100dvh;height:100vw;padding:6px}
+ .tall-game .viewport{height:calc(100vw - 248px)}
+ .tall-game #message{position:fixed;inset:50% auto auto 50%;margin:0;transform:translate(-50%,-50%) rotate(90deg);width:calc(100dvh - 24px);max-height:calc(100vw - 20px);max-width:none}
+}
+@media(orientation:portrait){
+ .wide-game .window-frame{max-width:min(100%,calc((100vw - 170px)*1.77))}
+}
+@media(orientation:landscape) and (max-height:550px) and (max-width:950px){
+ .tall-game .window-frame{max-width:100%}
+}
   </style>
 </head>
 <body>
@@ -1486,13 +1578,19 @@ dialog:has(.fallen-mail) {background:radial-gradient(ellipse at 50% 35%,#4a466c,
           <button type="button" class="route" id="route" hidden><span class="route-arrow" id="route-arrow" aria-hidden="true"></span><span id="route-name"></span><span aria-hidden="true">×</span></button>
           <div id="intro" class="intro">
             <div class="welcome" aria-labelledby="welcome-title">
-              <div class="welcome-decoration" aria-hidden="true">
-                <span class="pixel-icon" data-icon="sparkle"></span>
-                <span class="welcome-heart pixel-icon" data-icon="brand"></span>
-                <span class="pixel-icon" data-icon="sparkle"></span>
+              <div class="meet-bujin">
+                <canvas id="intro-bujin" width="22" height="22" aria-hidden="true"></canvas>
+                <div><strong>Бүжин</strong><h2 id="welcome-title"></h2></div>
               </div>
-              <h2 id="welcome-title"></h2>
-              <p id="welcome-message"></p>
+              <div class="welcome-note"><strong id="dedication"></strong><p id="welcome-message"></p></div>
+              <div class="arrival">
+                <label class="intro-sound"><input type="checkbox" id="intro-audio"> Дуугаа асаах</label>
+                <p>Чихэвч байвал зүүгээрэй. ♡</p>
+                <fieldset><legend class="sr-only">Дэлгэцийн байрлал</legend>
+                  <label><input type="radio" name="layout" value="portrait"><span>Босоо</span></label>
+                  <label><input type="radio" name="layout" value="landscape"><span>Хэвтээ</span></label>
+                </fieldset>
+              </div>
               <button class="primary" id="start" type="button"></button>
             </div>
           </div>
@@ -3767,7 +3865,7 @@ dialog:has(.fallen-mail) {background:radial-gradient(ellipse at 50% 35%,#4a466c,
         !(x>141 && x<179 && y<110) && !(x>190 && x<220 && y<112);
     }
     // One continuous ridge. The trail centre and cliff limits also drive walking.
-    const ascent={width:400,height:832,top:84,base:822};
+    const ascent={width:400,height:832,top:84,base:762};
     const bends=[[0,200,16],[90,200,23],[154,210,49],[247,266,89],[329,219,60],
       [374,192,29],[390,192,13],[471,192,13],[495,192,46],[580,119,102],
       [653,142,117],[736,222,143],[794,200,142],[832,200,147]];
@@ -3782,10 +3880,15 @@ dialog:has(.fallen-mail) {background:radial-gradient(ellipse at 50% 35%,#4a466c,
       const old=section(player.y);
       const y=min(ascent.base,max(ascent.top,player.y+dy*distance));
       const next=section(y);
-      let side=player.x-old.x+dx*distance;
-      if(!dx && dy)side=Math.sign(side)*max(0,abs(side)-distance*.55);
+      // Keep the walker in control. Follow only a little of each bend.
+      let x=player.x+dx*distance;
+      if(!dx && dy){
+        x+=(next.x-old.x)*.22;
+        const offset=next.x-x;
+        x+=Math.sign(offset)*min(max(0,abs(offset)-7),distance*.085);
+      }
       const limit=next.r-5;
-      player.x=next.x+max(-limit,min(side,limit));
+      player.x=next.x+max(-limit,min(x-next.x,limit));
       player.y=y;
       player.facing=dy?(dy<0?"up":"down"):(dx<0?"left":"right");
     }
@@ -4760,6 +4863,12 @@ dialog:has(.fallen-mail) {background:radial-gradient(ellipse at 50% 35%,#4a466c,
         rect(145+i*11%30,y,2,1,"#ffb3c8");
       }
     }
+    const shimmer=reduced?1:.65+.35*Math.cos(time/470);
+    ctx.globalAlpha=shimmer;
+    rect(169,23,1,5,"#ffffec");
+    rect(167,25,5,1,"#ffffec");
+    rect(173,21,1,1,"#fff9c5");
+    ctx.globalAlpha=1;
     const turn = reduced ? 0 : time / 470;
     rect(153 + Math.cos(turn) * 7, 68 + Math.sin(turn) * 2, 2, 1, "#dd9baf");
     if (!reduced) {
@@ -5098,7 +5207,7 @@ dialog:has(.fallen-mail) {background:radial-gradient(ellipse at 50% 35%,#4a466c,
     }
   }
 
-  function renderPond(canvas, camera, time, reduced, state) {
+  function renderPond(canvas, camera, time, reduced, state, throughWindow=false) {
     const light = daylight(state);
     const raining = light.effect === "rain";
     const backdrop = i => pondBackdrops[i + (raining ? phases.length : 0)] ??=
@@ -5174,21 +5283,21 @@ dialog:has(.fallen-mail) {background:radial-gradient(ellipse at 50% 35%,#4a466c,
     ctx.globalAlpha = .11;
     rect(0,0,320,180,"#808080");
     ctx.restore();
-    drawSeatedVisitor(state);
-    if (light.effect === "bloom") {
+    if(!throughWindow) drawSeatedVisitor(state);
+    if (!throughWindow && light.effect === "bloom") {
       const lift = reduced ? 0 : Math.round(1.5*Math.sin(time/650));
       sprite([".rr.rr.","rhrrrrr","rrrrrrr",".rrrrr.","..rrr..","...r..."],
         {r:"#e23867",h:"#ffe9cc"},157,103+lift);
     }
-    if(state.bujin && !state.postcard) meadowGuide(time,reduced,134,148);
-    pondCat(190, 148, time, reduced, state.catSleeping, true);
+    if(!throughWindow && state.bujin && !state.postcard) meadowGuide(time,reduced,134,148);
+    if(!throughWindow) pondCat(190, 148, time, reduced, state.catSleeping, true);
     atmosphere(light,320,180,time,reduced);
     if (light.night && light.effect !== "rain") {
       ctx.globalAlpha = light.night * .62;
       skyLight(light);
       ctx.globalAlpha = 1;
     }
-    if(state.companion){
+    if(!throughWindow && state.companion){
       const t=reduced?0:time;
       rainbow(134+4*Math.sin(t/900),117+3*Math.cos(t/590),t,reduced);
     }
@@ -5605,7 +5714,9 @@ dialog:has(.fallen-mail) {background:radial-gradient(ellipse at 50% 35%,#4a466c,
   viewport.tabIndex = -1;
 
   document.title = content.name;
+  art.gardenBunny(byId("intro-bujin"));
   byId("welcome-title").textContent = content.welcome.title;
+  byId("dedication").textContent=byId("site-name").textContent;
   byId("welcome-message").textContent = content.welcome.message;
   byId("start").textContent = content.welcome.button;
   document.querySelectorAll("[data-icon]").forEach(element => art.icon(element, element.dataset.icon));
@@ -6031,7 +6142,20 @@ dialog:has(.fallen-mail) {background:radial-gradient(ellipse at 50% 35%,#4a466c,
     byId("intro").hidden = true;
     viewport.focus({ preventScroll: true });
   }
-  byId("start").addEventListener("click", start);
+  byId("intro-audio").checked=audio.volume>0;
+  const layoutChoice = name=>document.querySelector('input[name="layout"][value="'+name+'"]');
+  let layoutChosen=false;
+  function matchLayout(){
+    if(!layoutChosen) layoutChoice(portrait.matches?"portrait":"landscape").checked=true;
+  }
+  document.querySelectorAll('input[name="layout"]').forEach(input=>input.addEventListener("change",()=>layoutChosen=true));
+  byId("start").addEventListener("click", ()=>{
+    if(state.started) return;
+    if(byId("intro-audio").checked !== (audio.volume>0)) audio.setVolume(audio.volume ? 0 : .30);
+    start();
+    if(layoutChoice("landscape").checked && portrait.matches) rotateButton.click();
+    else if(layoutChoice("portrait").checked && !portrait.matches) displayTall(true);
+  });
 
   function clearMovement() {
     pressed.clear();
@@ -6318,6 +6442,7 @@ dialog:has(.fallen-mail) {background:radial-gradient(ellipse at 50% 35%,#4a466c,
     header.setAttribute("aria-hidden", "true");
     header.append(pixel("sealed"));
     paper.append(header, create("p", "letter", letter.body.replaceAll(" ♡", "\u00a0♡")));
+    paper.append(create("footer","sender",content.letterSignature));
     showContent({ title: "Захидал", hideHeading: true, children: [back, paper], className: "letter-panel", initialFocus: back });
   }
 
@@ -6330,7 +6455,7 @@ dialog:has(.fallen-mail) {background:radial-gradient(ellipse at 50% 35%,#4a466c,
       if (letter === selected) initialFocus = card;
       list.append(item);
     }
-    showContent({ title: content.places.mail.name, className: "mail-panel", children: [list], initialFocus });
+    showContent({ title: content.places.mail.name, className: "mail-panel", children: [create("p","mail-from","Учкагаас чамд"),list], initialFocus });
     initialFocus?.scrollIntoView({block:"nearest"});
   }
 
@@ -6452,7 +6577,9 @@ dialog:has(.fallen-mail) {background:radial-gradient(ellipse at 50% 35%,#4a466c,
   const locationLabel = byId("location");
   const interactionLabel = byId("interaction-label");
   const announcements = byId("announcements");
+  const roomWindow={id:"window",x:160,y:90,lx:160,ly:58,reach:17,action:"Цонхоор харах"};
   const roomPoints = [
+    roomWindow,
     { ...art.musicRoom.record, action: content.room.recordAction },
     { ...art.musicRoom.poems, action: content.room.poemsAction },
     { ...art.musicRoom.guitarist, action: content.room.guitarAction },
@@ -6525,6 +6652,28 @@ dialog:has(.fallen-mail) {background:radial-gradient(ellipse at 50% 35%,#4a466c,
     changeScene("music", { ...art.musicRoom.entry, facing: "up" });
   }
 
+  function lookOutside(){
+    const view=create("canvas","window-view");
+    view.width=320;
+    view.height=180;
+    view.setAttribute("role","img");
+    view.setAttribute("aria-label","Цонхоор харагдах цөөрөм");
+    const frame=create("div","window-frame");
+    frame.append(view,create("i","drape left"),create("i","drape right"));
+    const back=actionButton("Өрөөндөө буцах",()=>dialog.close(),"secondary");
+    showContent({title:"Цонхоор харах",hideHeading:true,className:"window-panel",children:[frame,back]});
+    let last=-Infinity;
+    function paint(time){
+      if(!dialog.open || !view.isConnected) return;
+      if(time-last>=50){
+        art.renderPond(view,{x:0,y:0},time,reduceMotion.matches,state,true);
+        last=time;
+      }
+      requestAnimationFrame(paint);
+    }
+    paint(performance.now());
+  }
+
   function leaveMusicRoom() {
     audio.play("door");
     changeScene("meadow", doorOutside);
@@ -6565,7 +6714,7 @@ dialog:has(.fallen-mail) {background:radial-gradient(ellipse at 50% 35%,#4a466c,
     enterTrail(false);
   }
   function enterTrail(fromTop){
-    changeScene("ascent",{x:200,y:fromTop?105:801,facing:fromTop?"down":"up",sitting:false});
+    changeScene("ascent",{x:200,y:fromTop?105:741,facing:fromTop?"down":"up",sitting:false});
   }
   function arriveAtSummit(){
     changeScene("ridge",{x:160,y:151,facing:"up",sitting:false});
@@ -6801,7 +6950,7 @@ dialog:has(.fallen-mail) {background:radial-gradient(ellipse at 50% 35%,#4a466c,
       if(!start||!e.isPrimary)return;
       let x=e.clientX-start[0],y=e.clientY-start[1];start=null;
       if(Math.max(Math.abs(x),Math.abs(y))<14)return;
-      if(portrait.matches&&root.classList.contains("wide-game"))[x,y]=[y,-x];
+      if(isGameRotated())[x,y]=[y,-x];
       slide(Math.abs(x)>Math.abs(y)?x>0?"Right":"Left":y>0?"Down":"Up");
     };
     paint();
@@ -7229,7 +7378,7 @@ dialog:has(.fallen-mail) {background:radial-gradient(ellipse at 50% 35%,#4a466c,
     }
     paper.addEventListener("pointerdown",e=>{
       if(opening || drag || e.button!==0)return;
-      const rotated=portrait.matches && root.classList.contains("wide-game");
+      const rotated=isGameRotated();
       const axis=rotated?"clientY":"clientX";
       drag={id:e.pointerId,axis,start:e[axis],width:paper.getBoundingClientRect()[rotated?"height":"width"]};
       paper.setPointerCapture(e.pointerId);
@@ -7354,6 +7503,7 @@ dialog:has(.fallen-mail) {background:radial-gradient(ellipse at 50% 35%,#4a466c,
       return;
     }
     if (state.scene === "music") {
+      if (point.id === "window") return lookOutside();
       if (point.id === "exit") leaveMusicRoom();
       if (point.id === "guitarist") {
         notice("");
@@ -7491,7 +7641,7 @@ dialog:has(.fallen-mail) {background:radial-gradient(ellipse at 50% 35%,#4a466c,
     const { player } = state;
     if(state.scene==="ascent"){
       const {x,y}=player;
-      mountain.hike(player,dx,dy,distance*.72);
+      mountain.hike(player,dx,dy,distance*.81);
       if(dy<0 && player.y<=mountain.ascent.top) arriveAtSummit();
       if(dy>0 && player.y>=mountain.ascent.base) descend();
       return x!==player.x || y!==player.y;
@@ -7567,6 +7717,20 @@ dialog:has(.fallen-mail) {background:radial-gradient(ellipse at 50% 35%,#4a466c,
   const rotateButton=byId("landscape");
   const root=document.documentElement;
   const portrait=matchMedia("(orientation:portrait)");
+  const shortLandscape=matchMedia("(orientation:landscape) and (max-height:550px) and (max-width:950px)");
+  function isGameRotated(){
+    return (portrait.matches && root.classList.contains("wide-game")) ||
+      (shortLandscape.matches && root.classList.contains("tall-game"));
+  }
+  matchLayout();
+  portrait.addEventListener("change",matchLayout);
+  function displayTall(active){
+    clearMovement();
+    root.classList.toggle("tall-game",active);
+    rotateButton.title="Хэвтээ харагдац";
+    rotateButton.setAttribute("aria-label",rotateButton.title);
+    requestAnimationFrame(sizeCamera);
+  }
   let ownsFullscreen=false;
   function displayWide(active) {
     clearMovement();
@@ -7577,6 +7741,10 @@ dialog:has(.fallen-mail) {background:radial-gradient(ellipse at 50% 35%,#4a466c,
     requestAnimationFrame(sizeCamera);
   }
   rotateButton.addEventListener("click",async()=>{
+    if(root.classList.contains("tall-game")){
+      displayTall(false);
+      if(!portrait.matches) return;
+    }
     if(root.classList.contains("wide-game")){
       displayWide(false);
       if(ownsFullscreen) {
@@ -7605,7 +7773,7 @@ dialog:has(.fallen-mail) {background:radial-gradient(ellipse at 50% 35%,#4a466c,
   canvas.addEventListener("click", event => {
     if (!state.started || dialog.open || sceneBusy() || seated()) return;
     const box = canvas.getBoundingClientRect();
-    const rotated = portrait.matches && root.classList.contains("wide-game");
+    const rotated = isGameRotated();
     const u=(event.clientX-box.left)/box.width, v=(event.clientY-box.top)/box.height;
     const x = Math.round(camera.x) + (rotated?v:u) * camera.width;
     const y = Math.round(camera.y) + (rotated?1-u:v) * camera.height;
@@ -7618,6 +7786,7 @@ dialog:has(.fallen-mail) {background:radial-gradient(ellipse at 50% 35%,#4a466c,
     }
     if (nearby === pass && Math.abs(x-pass.x)<20 && y>=64 && y<=98) return activate();
     if (state.scene === "music" || state.scene === "ridge") {
+      if(state.scene==="music" && Math.abs(x-160)<23 && y>=12 && y<=52) return lookOutside();
       if (nearby?.id==="guitarist" && Math.abs(x-256)<21 && Math.abs(y-86)<21) return activate(nearby);
       if (nearby && Math.hypot(x - nearby.x, y - (nearby.y - 6)) < 24) activate();
       return;
@@ -7745,7 +7914,7 @@ dialog:has(.fallen-mail) {background:radial-gradient(ellipse at 50% 35%,#4a466c,
       prompt.style.left = clamp(xPercent(nearby.lx), 26, 74) + "%";
       const minTop = route.hidden ? 10 : Math.max(10, 8200 / viewport.clientHeight);
       // Keep the exit hint above the player on the lower steps.
-      const anchor = nearby===mountain.exit ? state.player.y-36 : nearby.ly;
+      const anchor = nearby===mountain.exit ? state.player.y-36 : nearbyOptions.includes(roomWindow) ? 61 : nearby.ly;
       prompt.style.top = clamp(yPercent(anchor), minTop, 88) + "%";
     }
   }
