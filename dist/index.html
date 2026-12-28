@@ -7885,6 +7885,59 @@ dialog:has(.fallen-mail) {background:radial-gradient(ellipse at 50% 35%,#4a466c,
   sizeCamera();
   requestAnimationFrame(animate);
 })();
+
+// Keep the screen awake only while Petalbrook is visible.
+(() => {
+  if (!navigator.wakeLock || typeof navigator.wakeLock.request !== "function") return;
+  let lock = null;
+  let pending = false;
+  let active = true;
+  const visible = () => active && document.visibilityState === "visible";
+  const release = async () => {
+    const current = lock;
+    lock = null;
+    if (current && !current.released) {
+      try { await current.release(); } catch (_) {}
+    }
+  };
+  const acquire = async () => {
+    if (!visible() || pending || (lock && !lock.released)) return;
+    pending = true;
+    try {
+      const current = await navigator.wakeLock.request("screen");
+      if (!visible()) {
+        await current.release();
+        return;
+      }
+      lock = current;
+      current.addEventListener("release", () => {
+        if (lock === current) lock = null;
+      }, { once: true });
+    } catch (_) {
+      // Unsupported power states and denied requests must not interrupt play.
+    } finally {
+      pending = false;
+    }
+  };
+  document.addEventListener("visibilitychange", () => {
+    if (visible()) acquire();
+    else release();
+  });
+  window.addEventListener("pagehide", () => {
+    active = false;
+    release();
+  });
+  window.addEventListener("pageshow", () => {
+    active = true;
+    acquire();
+  });
+  window.addEventListener("focus", acquire);
+  // Retry on genuine user input if the browser declined the initial request.
+  document.addEventListener("pointerdown", acquire, { capture: true, passive: true });
+  document.addEventListener("click", acquire, { capture: true, passive: true });
+  document.addEventListener("keydown", acquire, { capture: true });
+  acquire();
+})();
   </script>
 </body>
 </html>
