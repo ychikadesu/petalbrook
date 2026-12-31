@@ -279,10 +279,11 @@ window.PETALBROOK_CONTENT = {
     visitKeeper: "Бүжингийн хөшөөг харах", unlock: "Түлхүүр хэрэглэх",
     findKeeper: "Бүжингийн хөшөөг олох",
   },
-  letterSignature: "Учка ♡",
+  letterSignature: "from uchka",
   letters: [
     { body: "Хоёулаа хоёр өөр зүрхний тасархай ч\nЧамтай байхад зүрхний хэмнэл нэг мэт санагддаг." },
     { body: "Би чиний хайж байсан төгс хэсэг биш ч гэлээ\nЧамд намайг гэх зай байгаа бол би чамд тохирох хамгийн сайн хэсэг чинь байхыг хичээнэ." },
+    { title: "Шинэ жилийн мэнд", body: "Чамд хэлэх зөндөө олон юм байгаа ч чи сонсохыг хүсэхгүй, ер нь бараг сонсохгүй болохоор би хэлэхгүй дуусгая даа. Одоо ч тэгээд угаасаа хэлэх гэсэн зүйлээ ч, бичих гэсэн захиа, бас шүлгүүдээ ч мартаж байна.\n\nГэхдээ нэг зүйлийг хэлэхэд би чамайг хэзээ ч «онц биш» энэ тэр гэж хэлж байгаагүй шүү. Хүмүүс худлаагаасаа зохиож л ярьж байгаа байх. Тэгээд надад итгэнэ үү, өөр хүнд итгэнэ үү, чиний дур л даа. Гэхдээ миний зүгээс бол би чамайг магтахаас өөр юм бол хэлж байгаагүй ээ.\n\nЭнэ тоглоомын санааг бол уг нь аль эрт төлөвлөж байсан юм. Завгүй болохоор амжихгүй л яваад тэгээд дууссан юм.\n\nDisneyland-аас авсан түлхүүрээр энэ зүрхийг онгойлгож нээх гэсэн хоорондоо холбоотой, утга учиртай зүйл байсан юм. Гэхдээ түлхүүрээ ч өгч чадалгүй, энийгээ ч хийж дуусалгүй дуусаад… Тэгээд нэгэнт хийчихсэн юм чинь нэгмөсөн дуусгаад өгмөөр санагдсан юм.\n\nЗарим зүйл нь cringe санагдаж магадгүй. Гэхдээ яахав, яахав. Сэтгэл минь л юм даа.\n\nЗа тэгээд шинэ оноо сайхан угтсан байх гэж найдаж байна. Аз жаргал хүсье." },
   ],
   guide: {
     title: "Хөтөч", tip: "Очих газраа сонгоод сумыг дагаарай.",
@@ -1509,7 +1510,8 @@ dialog:has(.fallen-mail) {background:radial-gradient(ellipse at 50% 35%,#4a466c,
 .arrival input:checked+span{background:#fffaf4;border-color:#c4879e;box-shadow:0 2px 2px #70415a22;color:#803650}
 .arrival input:focus-visible+span{outline:2px solid var(--rose)}
 .welcome #start{width:100%}
-.sender{text-align:right;font:italic bold 1.22rem var(--display);color:var(--rose);padding-top:14px}
+.stationery .sender{text-align:right;font:italic 1rem var(--display);color:#686868;padding-top:14px}
+.stationery .letter-title{margin:0 0 1rem;font: bold 1.3rem var(--display);color:var(--ink)}
 .mail-panel .mail-from{color:var(--rose);font-style:italic}
 dialog:has(.window-panel){width:min(760px,95vw)}
 .dialog-inner:has(.window-panel){padding:55px 16px 14px;background:#fff4df}
@@ -6630,7 +6632,9 @@ dialog:has(.window-panel){width:min(760px,95vw)}
     const header = create("header");
     header.setAttribute("aria-hidden", "true");
     header.append(pixel("sealed"));
-    paper.append(header, create("p", "letter", letter.body.replaceAll(" ♡", "\u00a0♡")));
+    paper.append(header);
+    if (letter.title) paper.append(create("h3","letter-title",letter.title));
+    paper.append(create("p", "letter", letter.body.replaceAll(" ♡", "\u00a0♡")));
     paper.append(create("footer","sender",content.letterSignature));
     showContent({ title: "Захидал", hideHeading: true, children: [back, paper], className: "letter-panel", initialFocus: back });
   }
@@ -6639,7 +6643,7 @@ dialog:has(.window-panel){width:min(760px,95vw)}
     const list = create("ul", "dialog-list envelopes");
     let initialFocus = null;
     for (const [index, letter] of content.letters.entries()) {
-      const { item, card } = listCard("sealed", "Захидал " + (index + 1), "", true);
+      const { item, card } = listCard("sealed", letter.title || "Захидал " + (index + 1), "", true);
       card.addEventListener("click", () => readLetter(letter));
       if (letter === selected) initialFocus = card;
       list.append(item);
