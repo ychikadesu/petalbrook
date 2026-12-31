@@ -1497,6 +1497,17 @@ dialog:has(.fallen-mail) {background:radial-gradient(ellipse at 50% 35%,#4a466c,
  .welcome.chatting .welcome-note:before{top:40%;left:-7px;border-width:0 0 1px 1px}
  .intro-nav{grid-column:2;grid-row:2;margin-top:8px}
 }
+#birthday-check{margin-top:14px}
+.birthday-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.birthday-fields select{min-width:0;width:100%;color:var(--rose-dark);background:#fffaf4;border:1px solid #ce98ab;border-radius:10px;padding:8px 10px;font:600 16px var(--body);height:46px;cursor:pointer;touch-action:manipulation}
+.birthday-fields select:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+#birthday-error{font-size:.9rem;color:#953b55;margin:10px auto 0}
+#birthday-check button{margin-top:14px;width:100%;min-height:44px}
+@media(max-height:510px) and (orientation:landscape){
+ #birthday-check{grid-column:2;grid-row:2;margin-top:8px}
+ #birthday-check button{margin-top:8px}
+ .welcome.chatting:has(#birthday-check:not([hidden])) #welcome-message{min-height:0}
+}
 .arrival{border-top:1px solid #eacdda;padding-top:10px}
 .arrival p{font-size:.88rem;margin:4px auto 12px}
 .arrival fieldset{display:flex;padding:3px;background:#f5e4e8;border:1px solid #e4bbc7;border-radius:12px;margin:0 0 12px;gap:4px;min-width:0}
@@ -1716,7 +1727,15 @@ dialog:has(.window-panel){width:min(760px,95vw)}
                 <h2 id="welcome-title">Бүжин</h2>
               </div>
               <div class="welcome-note"><p id="welcome-message" aria-live="polite" aria-atomic="true"></p></div>
-              <div class="intro-nav">
+              <form id="birthday-check" autocomplete="off" aria-labelledby="welcome-message" novalidate>
+                <div class="birthday-fields">
+                  <select id="birth-month" aria-label="Сар" required><option value="">Сар</option></select>
+                  <select id="birth-day" aria-label="Өдөр" required><option value="">Өдөр</option></select>
+                </div>
+                <p role="alert" id="birthday-error" hidden></p>
+                <button type="submit" class="primary">Цааш ›</button>
+              </form>
+              <div class="intro-nav" hidden>
                 <button type="button" id="skip-intro">Алгасах</button>
                 <button type="button" id="next-intro" class="primary">Цааш ›</button>
               </div>
@@ -5855,7 +5874,33 @@ dialog:has(.window-panel){width:min(760px,95vw)}
   art.gardenBunny(byId("intro-bujin"));
   const greeting=content.welcome.dialogue;
   let greetingIndex=0;
+  let birthdayPassed=false;
+  const birthdayForm=byId("birthday-check");
+  const birthMonth=byId("birth-month"), birthDay=byId("birth-day");
+  const birthdayError=byId("birthday-error");
+  for(let m=1;m<=12;m++) birthMonth.add(new Option(m+" сар",String(m)));
+  for(let d=1;d<=31;d++) birthDay.add(new Option(d+" өдөр",String(d)));
+  document.querySelector(".welcome").classList.add("chatting");
+  byId("welcome-message").textContent="Төрсөн өдөр чинь хэдэн сарын хэдэн бэ? ♡";
+  birthdayForm.addEventListener("change",()=>{birthdayError.hidden=true;});
+  birthdayForm.addEventListener("submit",event=>{
+    event.preventDefault();
+    if(birthdayPassed) return;
+    if(birthMonth.value!=="4" || birthDay.value!=="18"){
+      birthdayError.textContent=(!birthMonth.value || !birthDay.value)
+        ? "Сар, өдрөө хоёуланг нь сонгоорой."
+        : "Хмм… Дахиад нэг оролдоод үзээрэй.";
+      birthdayError.hidden=false;
+      return;
+    }
+    birthdayPassed=true;
+    birthdayForm.reset();
+    birthdayForm.hidden=true;
+    showGreeting(0);
+    byId("next-intro").focus({preventScroll:true});
+  });
   function showGreeting(index){
+    if(!birthdayPassed) return;
     greetingIndex=Math.min(index,greeting.length-1);
     const ready=greetingIndex===greeting.length-1;
     const note=byId("welcome-message");
@@ -5868,7 +5913,6 @@ dialog:has(.window-panel){width:min(760px,95vw)}
   }
   byId("next-intro").addEventListener("click",()=>showGreeting(greetingIndex+1));
   byId("skip-intro").addEventListener("click",()=>showGreeting(greeting.length-1));
-  showGreeting(0);
   byId("start").textContent = content.welcome.button;
   document.querySelectorAll("[data-icon]").forEach(element => art.icon(element, element.dataset.icon));
 
@@ -6301,7 +6345,7 @@ dialog:has(.window-panel){width:min(760px,95vw)}
   }
   document.querySelectorAll('input[name="layout"]').forEach(input=>input.addEventListener("change",()=>layoutChosen=true));
   byId("start").addEventListener("click", ()=>{
-    if(state.started) return;
+    if(!birthdayPassed || state.started) return;
     if(audio.volume === 0) audio.setVolume(.30);
     start();
     if(layoutChoice("landscape").checked && portrait.matches) rotateButton.click();
