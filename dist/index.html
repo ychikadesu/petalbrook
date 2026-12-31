@@ -1268,11 +1268,11 @@ dialog[open] .dialog-inner:has(.poem-reader, .poem-shelf, .letter-panel, .mail-p
   margin-top:62px; padding:4px clamp(13px, 4vw, 24px) 23px; animation:none;
 }
 .reader-back { left:9px; right:auto; width:auto; padding:0 13px; font-size:.9rem; font-weight:650; }
-.poem-shelf::before, .mail-panel h2 {
+.poem-shelf h2, .mail-panel h2 {
   position:absolute; inset:0 58px auto; height:62px; margin:0; display:grid; place-items:center;
   font-size:clamp(1.1rem, 5.4vw, 1.5rem); text-align:center;
 }
-.poem-shelf::before { content:"✧  ❀  ✧"; color:#b66382; font-size:1.4rem; white-space:pre; }
+.poem-shelf h2 { color:var(--rose-dark);font-size:clamp(1rem,4.6vw,1.34rem);line-height:1.12;text-wrap:balance; }
 .poem-list, .envelopes { margin:0; gap:12px; }
 :is(.poem-list, .envelopes) .list-card {
   min-height:70px; padding:11px 14px; gap:14px; border-color:#e0bbad;
@@ -1498,8 +1498,6 @@ dialog:has(.fallen-mail) {background:radial-gradient(ellipse at 50% 35%,#4a466c,
  .intro-nav{grid-column:2;grid-row:2;margin-top:8px}
 }
 .arrival{border-top:1px solid #eacdda;padding-top:10px}
-.intro-sound{display:flex;align-items:center;justify-content:center;gap:7px;font-weight:650;cursor:pointer}
-.intro-sound input{accent-color:var(--rose);width:19px;height:19px;margin:0}
 .arrival p{font-size:.88rem;margin:4px auto 12px}
 .arrival fieldset{display:flex;padding:3px;background:#f5e4e8;border:1px solid #e4bbc7;border-radius:12px;margin:0 0 12px;gap:4px;min-width:0}
 .arrival fieldset label{flex:1;position:relative;cursor:pointer}
@@ -1609,7 +1607,7 @@ dialog:has(.window-panel){width:min(760px,95vw)}
 .journey-stat progress::-moz-progress-bar{background:var(--fill)}
 .folio .journal-reward{border-top:1px dashed var(--rule);padding-top:10px;margin:10px 0 0;font-size:.83rem;line-height:1.4;gap:10px}
 .journal-reward .pixel-icon{width:27px;color:#a76726}
-.reset-trip{display:block;margin:9px auto 0;font-size:.8rem;color:var(--muted);background:none;border:0;text-decoration:underline;text-underline-offset:3px;min-height:40px}
+.diary .reset-trip{display:flex;width:fit-content;max-width:100%;margin:16px auto 5px;padding:9px 19px;min-height:44px;font-size:.92rem}
 @container(min-width:615px){
  .atlas,.spread{grid-template-columns:1fr 1fr}
  .folio.guide-panel>p{display:inline;margin-left:14px}
@@ -1723,8 +1721,7 @@ dialog:has(.window-panel){width:min(760px,95vw)}
                 <button type="button" id="next-intro" class="primary">Цааш ›</button>
               </div>
               <div class="arrival" hidden>
-                <label class="intro-sound"><input type="checkbox" id="intro-audio" checked> Дуу хөгжим</label>
-                <p>Чихэвчтэй сонсвол бүр гоё шүү. ♡</p>
+                <p>Боломжтой бол чихэвч зүүгээрэй.</p>
                 <fieldset><legend class="sr-only">Дэлгэцийн байрлал</legend>
                   <label><input type="radio" name="layout" value="portrait"><span>Босоо</span></label>
                   <label><input type="radio" name="layout" value="landscape"><span>Хэвтээ</span></label>
@@ -2247,7 +2244,7 @@ dialog:has(.window-panel){width:min(760px,95vw)}
   }
 
   const points = [
-    { id: "neighbour", x: 252, y: 172, lx: 252, ly: 151, reach: 19, icon: "leaf" },
+    { id: "neighbour", x: 252, y: 172, lx: 252, ly: 145, reach: 20, icon: "leaf" },
     { id: "statue", x: 100, y: 85, lx: 101, ly: 47, reach: 23, icon: "key" },
     { id: "heart", x: 240, y: 76, lx: 240, ly: 26, reach: 24, icon: "heart" },
     { id: "music", x: 383, y: 91, lx: 385, ly: 33, reach: 25, icon: "record" },
@@ -3804,8 +3801,8 @@ dialog:has(.window-panel){width:min(760px,95vw)}
         ".oopooopooopooopoooo."],{p:"#d58599",h:"#ffcabf",w:"#fff1d6",o:"#80455f"},a-10,b-5);
       if(state.trip.ribbon==="returned")sprite(seatedBowPixels,hairBowColors,headX-9,b-37);
       if(state.blooms.size===flowers.length)sprite(heldFlowerPixels,heldFlowerColors,a+8,b-19);
-      if(state.bujin) meadowGuide(t,t===0,sx+13,sy);
-      dove(sx+(state.bujin?31:16),sy,t);
+      if(state.bujin) meadowGuide(t,t===0,sx+17,sy);
+      dove(sx+(state.bujin?34:16),sy,t);
       if(state.companion) rainbow(sx-39+3*sin(t/807),sy-22+3*cos(t/563),t,t===0);
     }
     let vista;
@@ -5537,18 +5534,20 @@ dialog:has(.window-panel){width:min(760px,95vw)}
 
   function meadowGuide(time, reduced, x=252, y=172, hop=0) {
     const blink = !reduced && time % 3900 > 3760;
-    oval(x, y + 2, 8, 2, "#77647742");
+    oval(x, y + 2, 9, 2, "#77647742");
     y-=hop;
     sprite([
-      "...oo...oo....", "..ohco.ohco...", "..ohpo.ohpo...",
-      "..ohpo.ohpo...", "..ohcoohco....", "...occccco....",
-      "..ohhhhccco...", ".ohhhhhhhcco..", ".ohehhhhheco..",
-      ".ohphhphhpco..", "..ohhhhhhco...", "..oggggggco...",
-      "...oglglo.....", "..ocogocco....", "..ooooooo....."
-    ], { o: "#947683", c: "#f1dcd0", h: "#fff1df", p: "#dda6b5", e: blink ? "#e3c5bc" : "#685061", g: "#9eae94", l: "#c1cbb0" }, x - 7, y - 14);
+      "...oo......oo...", "..ohho....ohho..", "..ohpo....opco..",
+      "..ohpo....opco..", "..ohpo....opco..", "..ohcooooohcco..",
+      "..ohhhhhhhhcco..", ".ohhhhhhhhhhhco.", ".ohhhhhhhhhhhco.",
+      ".ohhehhhhhhehco.", ".ohhehhpphhehco.", ".oppphhhhhhppco.",
+      "..ohhhhhhhhhco..", "...oggggggggo...", "...ogllggllgo...",
+      "..ohcoghgohhco..", "..ohhchhhchhco..", "...ochhoohhco...",
+      "...oooo..oooo..."
+    ], { o: "#947683", c: "#f1dcd0", h: "#fff1df", p: "#e59eaf", e: blink ? "#fff1df" : "#685061", g: "#91a88b", l: "#c1cbb0" }, x - 8, y - 18);
     if (blink) {
-      rect(x - 4, y - 5, 2, 1, "#85646a");
-      rect(x + 2, y - 5, 2, 1, "#85646a");
+      rect(x - 5, y - 8, 2, 1, "#85646a");
+      rect(x + 3, y - 8, 2, 1, "#85646a");
     }
   }
 
@@ -5766,7 +5765,7 @@ dialog:has(.window-panel){width:min(760px,95vw)}
   const pickPetal = ["#ffecdb", "#fad0d8", "#fff0eb", "#e6a8c5"];
   function gardenBunny(canvas){
     const prev=ctx;
-    ctx=canvas.getContext("2d");meadowGuide(0,true,11,17);ctx=prev;
+    ctx=canvas.getContext("2d");meadowGuide(0,true,11,18);ctx=prev;
   }
   function gardenIcon(canvas,rank){
     const prev=ctx;ctx=canvas.getContext("2d");
@@ -5865,7 +5864,7 @@ dialog:has(.window-panel){width:min(760px,95vw)}
     document.querySelector(".intro-nav").hidden=ready;
     document.querySelector(".arrival").hidden=!ready;
     byId("start").hidden=!ready;
-    if(ready && index>0) byId("intro-audio").focus({preventScroll:true});
+    if(ready && index>0) byId("start").focus({preventScroll:true});
   }
   byId("next-intro").addEventListener("click",()=>showGreeting(greetingIndex+1));
   byId("skip-intro").addEventListener("click",()=>showGreeting(greeting.length-1));
@@ -6303,7 +6302,7 @@ dialog:has(.window-panel){width:min(760px,95vw)}
   document.querySelectorAll('input[name="layout"]').forEach(input=>input.addEventListener("change",()=>layoutChosen=true));
   byId("start").addEventListener("click", ()=>{
     if(state.started) return;
-    if(byId("intro-audio").checked !== (audio.volume>0)) audio.setVolume(audio.volume ? 0 : .30);
+    if(audio.volume === 0) audio.setVolume(.30);
     start();
     if(layoutChoice("landscape").checked && portrait.matches) rotateButton.click();
     else if(layoutChoice("portrait").checked && !portrait.matches) displayTall(true);
@@ -6518,7 +6517,7 @@ dialog:has(.window-panel){width:min(760px,95vw)}
       if (poem === selectedPoem) initialFocus = card;
       list.append(item);
     }
-    showContent({ title: content.room.poemsLabel, hideHeading: true, children: [list], className: "poem-shelf", initialFocus });
+    showContent({ title: "Чамайг бодогдуулдаг шүлгүүд", children: [list], className: "poem-shelf", initialFocus });
     initialFocus?.scrollIntoView({block:"nearest"});
   }
 
@@ -7356,11 +7355,11 @@ dialog:has(.window-panel){width:min(760px,95vw)}
   function confirmReset() {
     const actions = create("div","dialog-actions");
     const cancel = actionButton("Буцах", openJournal, "secondary");
-    actions.append(cancel, actionButton("Шинээр эхлэх", () => {
+    actions.append(cancel, actionButton("Шинээр тоглох", () => {
       try { localStorage.removeItem(storageKey); } catch {}
       window.location.reload();
     }));
-    showContent({title:"Дахин эхлэх үү?", description:"Энэ төхөөрөмж дээрх аяллын явц, цуглуулсан дурсгал, тасалбар устах болно. Хадгалахыг хүсвэл эхлээд тасалбараа татаарай.", children:[actions], initialFocus:cancel});
+    showContent({title:"Дахин шинээр тоглох уу?", description:"Энэ төхөөрөмж дээрх аяллын явц, цуглуулсан дурсгал, тасалбар устах болно. Хадгалахыг хүсвэл эхлээд тасалбараа татаарай.", children:[actions], initialFocus:cancel});
   }
 
   function openJournal() {
@@ -7416,7 +7415,7 @@ dialog:has(.window-panel){width:min(760px,95vw)}
     const goals=create("section","goals");
     goals.append(create("h3","","Аяллын явц"), progress,butterflyReward,reward);
     spread.append(album,goals);
-    showContent({className:"folio diary",title:explore.journalTitle,icon:"book",children:[spread,actionButton("Дахин эхлэх",confirmReset,"reset-trip")]});
+    showContent({className:"folio diary",title:explore.journalTitle,icon:"book",children:[spread,actionButton("Дахин шинээр тоглох",confirmReset,"secondary reset-trip")]});
   }
   byId("journal").addEventListener("click", () => {
     if (!sceneBusy()) openJournal();
@@ -7871,8 +7870,12 @@ dialog:has(.window-panel){width:min(760px,95vw)}
       enterTrail(true);
       return false;
     }
-    if (dx && canWalk(nextX, player.y)) player.x = nextX;
-    if (dy && canWalk(player.x, nextY)) player.y = nextY;
+    // Give the waiting rabbit room, but always let the player walk away.
+    const room = (x,y) => ((x-252)/19)**4 + ((y-172)/25)**4;
+    const free = (x,y) => canWalk(x,y) && (state.scene !== "meadow" || state.bujin ||
+      room(x,y) >= 1 || room(x,y) > room(player.x,player.y));
+    if (dx && free(nextX, player.y)) player.x = nextX;
+    if (dy && free(player.x, nextY)) player.y = nextY;
     player.facing = dx < 0 ? "left" : dx > 0 ? "right" : dy < 0 ? "up" : "down";
     return player.x !== fromX || player.y !== fromY;
   }
@@ -7984,7 +7987,7 @@ dialog:has(.window-panel){width:min(760px,95vw)}
     const x = Math.round(camera.x) + (rotated?v:u) * camera.width;
     const y = Math.round(camera.y) + (rotated?1-u:v) * camera.height;
     if (state.scene==="meadow") {
-      if(state.bujin && Math.hypot(x-state.bujin.x,y-state.bujin.y+7)<11) return talkToNeighbour(true);
+      if(state.bujin && Math.hypot(x-state.bujin.x,y-state.bujin.y+9)<13) return talkToNeighbour(true);
       for(const place of nearbyOptions) {
         if(place.id==="tree" && Math.hypot(x-145,y-46)<16) return activate(place);
         if(place.id==="photo" && Math.abs(x-416)<17 && Math.abs(y-154)<15) return activate(place);
@@ -8084,10 +8087,10 @@ dialog:has(.window-panel){width:min(760px,95vw)}
     const bubble = byId("clover-bubble");
     if (!bubble.hidden) {
       const clover = state.scene==="pond" ? {x:134,y:148}
-        : state.scene==="swing" ? {x:Math.round(camera.width*(camera.width<230?.58:.645))+13,y:Math.round(camera.height*.784)}
+        : state.scene==="swing" ? {x:Math.round(camera.width*(camera.width<230?.58:.645))+17,y:Math.round(camera.height*.784)}
         : state.bujin || points.find(point => point.id === "neighbour");
       bubble.style.left = clamp(xPercent(clover.x), 18, 82) + "%";
-      bubble.style.top = clamp(yPercent(clover.y - 19), 12, 85) + "%";
+      bubble.style.top = clamp(yPercent(clover.y - 25), 12, 85) + "%";
     }
     const shelf = art.musicRoom.poems;
     const shelfX = xPercent(shelf.lx);
@@ -8181,13 +8184,13 @@ dialog:has(.window-panel){width:min(760px,95vw)}
     if(b.scene!==state.scene){
       b.scene=state.scene;
       b.path=[];
-      b.x=x+(x-camera.x>camera.width/2?-17:17);
+      b.x=x+(x-camera.x>camera.width/2?-26:26);
       b.y=y;
     }
     if(seated()) return;
     const path=b.path, last=path[0];
     if(!last || Math.hypot(x-last.x,y-last.y)>.5) path.unshift({x,y});
-    let gap=23, target=path[0];
+    let gap=31, target=path[0];
     for(let i=1;i<path.length;i++){
       const p=path[i], dx=p.x-target.x, dy=p.y-target.y;
       const len=Math.hypot(dx,dy);
@@ -8199,18 +8202,27 @@ dialog:has(.window-panel){width:min(760px,95vw)}
       gap-=len;
       target=p;
     }
+    // Follow the trail around the player, even when it doubles back.
+    const left=camera.x+10, right=camera.x+camera.width-10;
+    const top=camera.y+23, bottom=camera.y+camera.height-5;
     let dx=target.x-x,dy=target.y-y;
-    if(Math.hypot(dx,dy)<16){
-      dx=b.x<x?-17:17;
-      dy=2;
+    const angle=Math.atan2((b.y-y)/32,(b.x-x)/26);
+    let goal=Math.hypot(dx,dy)<14 ? angle : Math.atan2(dy/32,dx/26);
+    // Pick a visible resting spot near the trail at the edges of the map.
+    for(let i=0;i<=24;i++){
+      const turn=Math.ceil(i/2)*(i%2?1:-1)*Math.PI/12;
+      const tx=x+26*Math.cos(goal+turn), ty=y+32*Math.sin(goal+turn);
+      if(tx>=left && tx<=right && ty>=top && ty<=bottom){goal+=turn; break;}
     }
-    const tx=clamp(x+dx,camera.x+8,camera.x+camera.width-8);
-    const ty=clamp(y+dy,camera.y+18,camera.y+camera.height-4);
-    const distance=Math.hypot(tx-b.x,ty-b.y);
-    b.moving=distance>.7;
-    const amount=Math.min(1,.098*elapsed/Math.max(.01,distance));
-    b.x+=(tx-b.x)*amount;
-    b.y+=(ty-b.y)*amount;
+    const delta=Math.atan2(Math.sin(goal-angle),Math.cos(goal-angle));
+    const limit=.006*Math.max(0,elapsed);
+    const next=angle+clamp(delta,-limit,limit);
+    const distance=Math.hypot((b.x-x)/26,(b.y-y)/32);
+    const radius=Math.max(1,distance-.0038*Math.max(0,elapsed));
+    const nx=x+radius*26*Math.cos(next), ny=y+radius*32*Math.sin(next);
+    b.moving=Math.hypot(nx-b.x,ny-b.y)>.28;
+    b.x=nx;
+    b.y=ny;
   }
 
   function animate(time) {
