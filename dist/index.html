@@ -791,6 +791,24 @@ window.PETALBROOK_CONTENT = {
     play(name) {
       if (muted || blocked || previewing || document.hidden || context?.state !== "running") return;
       const time = context.currentTime + 0.01;
+      if (name==="ticketFeed" || name==="ticketCut") {
+        // Short, quiet mechanical ticks through the game's existing volume control.
+        const cut=name==="ticketCut";
+        for (let i=0;i<(cut?2:7);i++) {
+          const tick=context.createOscillator(), amp=context.createGain();
+          const at=time+i*(cut ? .052 : .029);
+          tick.type=cut?"triangle":"square";
+          tick.frequency.setValueAtTime(cut?720-i*185:165+i*6,at);
+          tick.frequency.exponentialRampToValueAtTime(cut?105:94,at+.023);
+          amp.gain.setValueAtTime(cut ? .069 : .016,at);
+          amp.gain.exponentialRampToValueAtTime(.0001,at+(cut ? .071 : .021));
+          tick.connect(amp);amp.connect(output);
+          voices.add(tick);
+          tick.onended=()=>{voices.delete(tick);tick.disconnect();amp.disconnect()};
+          tick.start(at);tick.stop(at+.08);
+        }
+        return;
+      }
       for (const [note, offset, duration] of effects[name] ?? effects.interact) {
         tone(note, time + offset, duration, 0.072);
       }
@@ -1155,6 +1173,28 @@ dialog:has(.relationship-ticket) .close-button { top: 2px; right: 4px; }
   .relationship-ticket .dialog-actions { flex-direction: row; margin-top: 12px; max-width: none; }
   .relationship-ticket .dialog-actions > * { padding-inline: 9px; font-size: .875rem; }
 }
+/* Temporary press around the original ticket. The image reserves its final
+   space, so the dialog never jumps when the paper leaves the rollers. */
+.ticket-press {
+  position: relative;
+  transform-origin: 50% 0;
+  transform: translateY(66%) scale(.78);
+  filter: drop-shadow(0 5px 0 #53173245) drop-shadow(0 9px 12px #38132c36);
+}
+.ticket-press canvas {
+  position: absolute;
+  width: 110%;
+  height: auto;
+  left: -5%;
+  bottom: 100%;
+  transform: translateY(12.5%);
+  z-index: 1;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.ticket-feed { overflow: hidden; }
+.ticket-feed .date-ticket-image { filter: none; transform: translateY(-100%); }
+.ticket-press + .dialog-actions { visibility: hidden; }
 .ticket-button { margin-top:12px; }
 .detail-scene { display:block; width:100%; height:auto; image-rendering:pixelated; border:1px solid var(--line); border-radius:9px; }
 .dialog-inner .detail-caption { margin:12px 0 0; }
@@ -6695,7 +6735,133 @@ dialog:has(.window-panel){width:min(760px,95vw)}
     initialFocus?.scrollIntoView({block:"nearest"});
   }
 
-  function showRelationshipTicket(actions = null) {
+  // Pixel coordinates match the ticket's 320 × 146 grid. Its top edge
+  // sits just inside the slot, behind the two little brass guides.
+  function ticketPrinter() {
+    const machine = create("canvas");
+    machine.width = 352;
+    machine.height = 72;
+    machine.setAttribute("aria-hidden", "true");
+    const ctx = machine.getContext("2d");
+    const box = (x,y,w,h,color) => { ctx.fillStyle=color; ctx.fillRect(x,y,w,h); };
+    const bevel = (x,y,w,h,r,color) => {
+      box(x+r,y,w-r*2,h,color);
+      box(x,y+r,w,h-r*2,color);
+      box(x+2,y+2,w-4,h-4,color);
+    };
+    const plum="#602f4a", shade="#923d58", rose="#c45170", gold="#ffba72", cream="#fff0cb";
+    // Lacquered rose shell, inset ivory face and a dark paper throat.
+    bevel(0,5,352,67,6,plum);
+    bevel(2,3,348,65,6,shade);
+    bevel(2,0,348,62,6,plum);
+    bevel(4,2,344,57,5,"#ee8e91");
+    box(10,3,332,2,"#ffcab0");
+    bevel(6,8,340,49,4,rose);
+    bevel(10,10,332,41,4,shade);
+    bevel(12,11,328,37,4,"#f6b080");
+    bevel(12,11,328,33,4,cream);
+    box(16,12,320,2,"#fff9e3");
+    for (const x of [18,330]) {
+      for (const y of [17,36]) {
+        box(x,y,4,4,"#bf755e");box(x+1,y,2,3,gold);box(x+1,y,2,1,cream);
+      }
+    }
+    for (const x of [31,36,41,46,51]) {
+      box(x,22,3,14,"#fffaf0");box(x,21,3,14,"#cf836e");box(x,21,3,3,"#9b5261");
+    }
+    for (const x of [67,199]) {
+      box(x,27,86,1,"#d58072");box(x+2,30,82,1,"#eeb085");
+      for (const u of [x+11,x+74]) {
+        box(u-1,25,3,6,cream);box(u,24,1,8,rose);box(u-2,27,5,2,rose);
+      }
+    }
+    // Reuse the meadow's own Bujin sprite as the maker's mark.
+    bevel(155,6,42,44,6,shade);
+    bevel(157,7,38,41,5,gold);
+    bevel(159,9,34,36,4,plum);
+    const bunny = create("canvas");
+    bunny.width = bunny.height = 22;
+    art.gardenBunny(bunny);
+    ctx.imageSmoothingEnabled=false;
+    ctx.drawImage(bunny,3,0,16,20,160,8,32,40);
+    bevel(294,19,30,18,4,"#da8a71");
+    bevel(294,18,30,17,4,plum);
+    box(12,53,328,12,plum);box(15,56,322,10,"#361f38");
+    box(16,58,320,3,"#805067");
+    for (const x of [6,337]) {
+      box(x,53,9,15,shade);box(x+1,53,7,13,gold);box(x+2,54,2,10,cream);
+    }
+    function roll(progress, cut) {
+      for (let j=0;j<5;j++) {
+        const lit = progress >= (j+1)/5;
+        box(298+j*5,22,3,9,lit ? (progress===1 ? "#ace2b4" : gold) : "#96516b");
+        if(lit) box(298+j*5,22,3,2,cream);
+      }
+      box(16,58,320,3,"#805067");
+      const shift = Math.floor(progress*146)%6;
+      for(let x=17;x<334;x+=8) box(x,58,5,3,shift<3 ? "#a16977" : "#643b54");
+      box(16,61,320,2,"#37182c");
+      if (cut>0 && cut<1) {
+        const edge = 16+Math.round(320*cut);
+        box(edge-11,61,11,1,gold);box(edge-2,60,3,3,cream);
+      }
+    }
+    roll(0,0);
+    return { machine, roll };
+  }
+
+  function feedTicket(picture, controls) {
+    const { machine, roll } = ticketPrinter();
+    const press = create("div","ticket-press");
+    const feed = create("div","ticket-feed");
+    picture.replaceWith(press);
+    feed.append(picture);
+    press.append(feed,machine);
+    press.setAttribute("aria-busy","true");
+    let start, lastPulse=-1;
+    const waitingSince=performance.now();
+    const ramp = n=>Math.max(0,Math.min(1,n));
+    const ease = n=>{ const x=ramp(n); return x*x*(3-2*x); };
+    function finish() {
+      picture.style.removeProperty("transform");
+      press.replaceWith(picture);
+      if (!reduceMotion.matches) controls.animate?.([{opacity:0},{opacity:1}],180);
+    }
+    function frame(now) {
+      if (!press.isConnected || !dialog.open) return;
+      if (reduceMotion.matches) return finish();
+      // Do not advance the paper while its image is still on the way.
+      if (!picture.complete) {
+        if (now-waitingSince>4500) return finish();
+        return requestAnimationFrame(frame);
+      }
+      if (!picture.naturalWidth) return finish();
+      start ??= now;
+      const t=now-start;
+      if (t>=2820) return finish();
+      // Six separate motor pulls, a quick cut, then the loose ticket settles.
+      const travel=6*ramp((t-300)/1890);
+      const pulse=Math.floor(travel);
+      const paper=(pulse+ease((travel-pulse)/.88))/6;
+      const cut=ease((t-2190)/190);
+      const release=ease((t-2380)/440);
+      if (t>=300 && pulse>lastPulse) {
+        lastPulse=pulse;
+        audio.play(pulse===6 ? "ticketCut" : "ticketFeed");
+      }
+      roll(paper,cut);
+      picture.style.transform="translateY("+((paper-1)*100)+"%)";
+      machine.style.transform="translateY("+(12.5-48*release)+"%)";
+      machine.style.opacity=1-ramp(release*1.8);
+      const y=(66-30*paper)*(1-release);
+      const scale=.78+.22*release+.019*Math.sin(Math.PI*release);
+      press.style.transform="translateY("+y+"%) scale("+scale+")";
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function showRelationshipTicket(actions = null, print = false) {
     const { title, durationLabel, downloadLabel } = content.keepsake;
     const file = "art/uerhliin-tasalbar.png?v=3";
     const picture = create("img", "date-ticket-image");
@@ -6709,6 +6875,7 @@ dialog:has(.window-panel){width:min(760px,95vw)}
     const controls = actions || create("div", "dialog-actions");
     controls.prepend(download);
     showContent({ title, hideHeading: true, className: "relationship-ticket", children: [picture, controls] });
+    if (print && !reduceMotion.matches) feedTicket(picture, controls);
   }
 
   function syncRainMusic() {
@@ -6733,6 +6900,7 @@ dialog:has(.window-panel){width:min(760px,95vw)}
     state.trip.weather = accepted ? "bloom" : "rain";
     state.trip.until = accepted ? Date.now() + 5 * 60 * 1000 : 0;
     syncRainMusic();
+    const firstTicket = accepted && !state.dateTicket;
     if (accepted) state.dateTicket = state.trip.ticket = true;
     saveTrip();
     const actions = create("div", "dialog-actions");
@@ -6741,7 +6909,7 @@ dialog:has(.window-panel){width:min(760px,95vw)}
       showContent({ ...content.heart.declined, icon: "broken-jewel", className: "declined", children: [actions] });
       return;
     }
-    showRelationshipTicket(actions);
+    showRelationshipTicket(actions, firstTicket);
     audio.play("yes");
     if (!reduceMotion.matches) {
       const party = create("div", "party-heart");
